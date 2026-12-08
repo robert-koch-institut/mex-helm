@@ -73,11 +73,13 @@ components of the MEx project are open-sourced under the same license as well.
 - install sops, age
 - install with `helm plugin install <url>`: helm-secrets (https://github.com/jkroepke/helm-secrets)
 - get age key from team
-- set environment SOPS_AGE_KEY_FILE to key path
+  - paste the age secret key in a file somewhere safe in the home folder
+- set environment variable SOPS_AGE_KEY_FILE to the file path of the key
 - sops needs an editor program. it has some defaults (i.e. vi) but preferred editor should be set in env var SOPS_EDITOR
 
 #### local env
 - (Linux-only) consider using minikube: https://minikube.sigs.k8s.io/docs/start/
+  - with ingress addon: https://v1-33.docs.kubernetes.io/docs/tasks/access-application-cluster/ingress-minikube/
 
 ### Deployment
 
