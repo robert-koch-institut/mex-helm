@@ -20,9 +20,9 @@ spec:
           env:
             {{- if .Values.ingress.enabled }}
             - name: REFLEX_DEPLOY_URL
-              value: "http://{{ .Values.ingress.hostName }}"
+              value: "https://{{ .Values.ingress.hostName }}"
             - name: REFLEX_API_URL
-              value: "http://api-{{ .Values.ingress.hostName }}"
+              value: "https://api-{{ .Values.ingress.hostName }}"
             {{- end }}
             - name: MEX_DROP_FRONTEND_HOST
               value: "0.0.0.0"

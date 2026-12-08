@@ -14,6 +14,7 @@ templates:
   default:
     namespace: mex
     createNamespace: false
+    missingFileHandler: Info
     values:
       - envs/{{ .Environment.Name }}/{{ "{{ .Release.Name }}" }}/values.yaml
     {{ if ne .Environment.Name "local" }}

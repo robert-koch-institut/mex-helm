@@ -32,12 +32,12 @@ rustfs:
     enabled: true
     className:
     hosts:
-      - host: mex-s3
+      - host: mex-s3-api.test
         paths:
           - path: /
             pathType: Prefix
             servicePort: endpoint
-      - host: mex-s3-console
+      - host: mex-s3.test
         paths:
           - path: /
             pathType: Prefix
