@@ -9,3 +9,4 @@ ingress:
   enabled: true
   className: nginx
   hostName: mex-drop
+  tls: true
