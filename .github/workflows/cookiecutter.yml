@@ -14,17 +14,14 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PIP_DISABLE_PIP_VERSION_CHECK: on
-  PIP_NO_CLEAN: on
-  PIP_NO_INPUT: on
-  PIP_PREFER_BINARY: on
   PY_COLORS: "1"
+  UV_LINK_MODE: copy
   MEX_BOT_EMAIL: mex@rki.de
   MEX_BOT_USER: RKIMetadataExchange
 
 jobs:
   cruft:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -61,16 +58,16 @@ jobs:
           SIGNING_PUB: ${{ vars.MEX_SIGNING_PUB }}
         run: |
           eval "$(ssh-agent -s)"
-          mex setup-commit-signing
+          uv run mex setup-commit-signing
 
       - name: Update template and commit
         id: update
         env:
           GH_TOKEN: ${{ secrets.MEX_COOKIECUTTER_TOKEN }}
         run: |
-          template_url=$(python -c "print(__import__('json').load(open('.cruft.json'))['template'])")
+          template_url=$(uv run python -c "print(__import__('json').load(open('.cruft.json'))['template'])")
           template_tag=$(git ls-remote --tags --sort=-v:refname "${template_url}" | grep -v '\^{}' | head -1 | sed 's|.*refs/tags/||')
-          if cruft check --checkout "${template_tag}"; then
+          if uv run cruft check --checkout "${template_tag}"; then
             echo template is up to date
             exit 0
           fi
@@ -81,9 +78,9 @@ jobs:
           echo "template_tag=${template_tag}" >> "$GITHUB_OUTPUT"
           git checkout main
           git checkout -b cruft/mex-template-${template_tag}
-          cruft update --checkout "${template_tag}" --skip-apply-ask
+          uv run cruft update --checkout "${template_tag}" --skip-apply-ask
           printf '### Changes\n\n- new template %s/releases/tag/%s\n' "$template_url" "$template_tag" > .cruft-pr-body
-          sed -i "0,/^### Changes$/{/^### Changes$/{N;s|\n|\n\n- new template ${template_url}/releases/tag/${template_tag}|}}" CHANGELOG.md
+          sed -i "0,/^### Changes$/{/^### Changes$/{N;N;/\n\n- /{s|\n\n|\n\n- new template ${template_url}/releases/tag/${template_tag}\n|;b;};s|\n\n|\n\n- new template ${template_url}/releases/tag/${template_tag}\n\n|}}" CHANGELOG.md
           if [[ $(find . -type f -name "*.rej" | wc -l) -ne 0 ]]; then
             printf '\n### Conflicts\n' >> .cruft-pr-body
             echo "has_conflicts=true" >> "$GITHUB_OUTPUT"
