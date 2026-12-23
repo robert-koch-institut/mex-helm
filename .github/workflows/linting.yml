@@ -3,7 +3,6 @@ name: Linting
 on:
   push:
     branches: ["main"]
-    tags: ["**"]
   pull_request:
     types:
       - opened
@@ -12,11 +11,8 @@ on:
   workflow_dispatch:
 
 env:
-  PIP_DISABLE_PIP_VERSION_CHECK: on
-  PIP_NO_CLEAN: on
-  PIP_NO_INPUT: on
-  PIP_PREFER_BINARY: on
   PY_COLORS: "1"
+  UV_LINK_MODE: copy
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,7 +20,7 @@ concurrency:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         python-version: [ "3.14" ]
